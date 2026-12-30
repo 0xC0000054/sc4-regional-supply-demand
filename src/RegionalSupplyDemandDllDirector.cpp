@@ -132,7 +132,7 @@ namespace
 
 			if (pRegion)
 			{
-				PathCombine(tempPath, *pRegion->GetDirectoryName()->AsIGZString());
+				PathCombine(tempPath, *pRegion->GetDirectoryName());
 				PathCombine(tempPath, RegionalSupplyDataFileName);
 
 				path = std::move(tempPath);
@@ -240,7 +240,7 @@ namespace
 		}
 		else
 		{
-			if (status == SCLuaUtil::RegisterLuaFunctionStatus::NullParameter)
+			if (status == SCLuaUtil::RegisterLuaFunctionStatus::InvalidParameter)
 			{
 				logger.WriteLineFormatted(
 					LogLevel::Info,
