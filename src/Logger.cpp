@@ -2,7 +2,7 @@
  * This file is part of SC4RegionalSupplyDemand, a DLL Plugin for SimCity 4
  * that implements a basic regional supply/demand system.
  *
- * Copyright (C) 2025 Nicholas Hayes
+ * Copyright (C) 2025, 2026 Nicholas Hayes
  *
  * SC4RegionalSupplyDemand is free software: you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public License as
