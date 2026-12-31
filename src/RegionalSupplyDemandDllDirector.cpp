@@ -479,6 +479,7 @@ private:
 		ms2->RemoveNotification(this, kSC4MessageInsertOccupant);
 		ms2->RemoveNotification(this, kSC4MessageRemoveOccupant);
 
+		SaveRegionData();
 		exitedCity = true;
 	}
 
@@ -487,7 +488,6 @@ private:
 		if (exitedCity)
 		{
 			exitedCity = false;
-			SaveRegionData();
 		}
 		else
 		{
