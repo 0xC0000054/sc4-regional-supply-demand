@@ -34,6 +34,8 @@ static const cGZPersistResourceKey key(0xA82A8BEC, 0x655AEDB3, 1);
 
 void RegionalSupplyManager::Load(cIGZString const& path, cIGZCOM* const pCOM)
 {
+	auto lock = criticalSection.lock();
+
 	resources.clear();
 
 	if (path.Strlen() > 0)
@@ -78,6 +80,8 @@ void RegionalSupplyManager::Load(cIGZString const& path, cIGZCOM* const pCOM)
 
 void RegionalSupplyManager::Save(cIGZString const& path, cIGZCOM* const pCOM) const
 {
+	auto lock = criticalSection.lock();
+
 	if (!resources.empty())
 	{
 		if (path.Strlen() > 0)
@@ -135,6 +139,8 @@ void RegionalSupplyManager::RemoveFromDemand(uint32_t resourceID, uint32_t amoun
 
 void RegionalSupplyManager::AddToSupply(uint32_t resourceID, uint32_t amount)
 {
+	auto lock = criticalSection.lock();
+
 	auto it = resources.find(resourceID);
 
 	if (it != resources.end())
@@ -149,6 +155,8 @@ void RegionalSupplyManager::AddToSupply(uint32_t resourceID, uint32_t amount)
 
 void RegionalSupplyManager::RemoveFromSupply(uint32_t resourceID, uint32_t amount)
 {
+	auto lock = criticalSection.lock();
+
 	auto it = resources.find(resourceID);
 
 	if (it != resources.end())
@@ -163,6 +171,8 @@ void RegionalSupplyManager::RemoveFromSupply(uint32_t resourceID, uint32_t amoun
 
 int64_t RegionalSupplyManager::GetResourceQuantity(uint32_t resourceID) const
 {
+	auto lock = criticalSection.lock();
+
 	int64_t supply = 0;
 
 	auto it = resources.find(resourceID);

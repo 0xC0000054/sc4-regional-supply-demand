@@ -21,6 +21,7 @@
 
 #pragma once
 #include "IRegionalSupplyManager.h"
+#include "wil/resource.h"
 #include <unordered_map>
 
 class cIGZCOM;
@@ -48,5 +49,6 @@ private:
 	bool SaveToSerialRecord(cIGZPersistDBSerialRecord& record) const;
 
 	std::unordered_map<uint32_t, int64_t> resources;
+	mutable wil::critical_section criticalSection;
 };
 
