@@ -23,6 +23,7 @@
 #include "IRegionalSupplyManager.h"
 #include <unordered_map>
 
+class cIGZCOM;
 class cIGZPersistDBSegment;
 class cIGZPersistDBSerialRecord;
 class cIGZString;
@@ -30,8 +31,8 @@ class cIGZString;
 class RegionalSupplyManager : public IRegionalSupplyManager
 {
 public:
-	void Load(cIGZPersistDBSegment* pSegment);
-	void Save(cIGZPersistDBSegment* pSegment) const;
+	void Load(cIGZString const& path, cIGZCOM* const pCOM);
+	void Save(cIGZString const& path, cIGZCOM* const pCOM) const;
 
 	// IRegionalSupplyManager
 

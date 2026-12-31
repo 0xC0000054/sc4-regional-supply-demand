@@ -21,66 +21,102 @@
 
 #include "RegionalSupplyManager.h"
 #include "cGZPersistResourceKey.h"
+#include "cIGZCOM.h"
 #include "cIGZDBSegmentPackedFile.h"
 #include "cIGZPersistDBRecord.h"
 #include "cIGZPersistDBSegment.h"
 #include "cIGZPersistDBSerialRecord.h"
+#include "cIGZString.h"
 #include "cRZAutoRefCount.h"
 #include "Logger.h"
 
 static const cGZPersistResourceKey key(0xA82A8BEC, 0x655AEDB3, 1);
 
-void RegionalSupplyManager::Load(cIGZPersistDBSegment* pSegment)
+void RegionalSupplyManager::Load(cIGZString const& path, cIGZCOM* const pCOM)
 {
 	resources.clear();
 
-	cRZAutoRefCount<cIGZPersistDBRecord> record;
-
-	if (pSegment->OpenRecord(key, record.AsPPObj(), cIGZFile::AccessMode::Read))
+	if (path.Strlen() > 0)
 	{
-		cRZAutoRefCount<cIGZPersistDBSerialRecord> serialRecord;
+		cRZAutoRefCount<cIGZPersistDBSegment> segment;
 
-		if (record->QueryInterface(
-			GZIID_cIGZPersistDBSerialRecord,
-			serialRecord.AsPPVoid()))
+		if (pCOM->GetClassObject(
+			GZCLSID_cGZDBSegmentPackedFile,
+			GZIID_cIGZPersistDBSegment,
+			segment.AsPPVoid()))
 		{
-			if (!LoadFromSerialRecord(*serialRecord))
+			if (segment->Init() && segment->SetPath(path))
 			{
-				Logger::GetInstance().WriteLine(
-					LogLevel::Error,
-					"Failed to load the region resource data.");
-				resources.clear();
-			}
+				if (segment->Open(true, false))
+				{
+					cRZAutoRefCount<cIGZPersistDBRecord> record;
 
-			pSegment->CloseRecord(serialRecord->AsIGZPersistDBRecord());
+					if (segment->OpenRecord(key, record.AsPPObj(), cIGZFile::AccessMode::Read))
+					{
+						cRZAutoRefCount<cIGZPersistDBSerialRecord> serialRecord;
+
+						if (record->QueryInterface(
+							GZIID_cIGZPersistDBSerialRecord,
+							serialRecord.AsPPVoid()))
+						{
+							if (!LoadFromSerialRecord(*serialRecord))
+							{
+								Logger::GetInstance().WriteLine(
+									LogLevel::Error,
+									"Failed to load the region resource data.");
+								resources.clear();
+							}
+
+							segment->CloseRecord(serialRecord->AsIGZPersistDBRecord());
+						}
+					}
+				}
+			}
 		}
 	}
 }
 
-void RegionalSupplyManager::Save(cIGZPersistDBSegment* pSegment) const
+void RegionalSupplyManager::Save(cIGZString const& path, cIGZCOM* const pCOM) const
 {
 	if (!resources.empty())
 	{
-		cRZAutoRefCount<cIGZPersistDBRecord> record;
-
-		if (pSegment->OpenRecord(key, record.AsPPObj(), cIGZFile::AccessMode::ReadWrite))
+		if (path.Strlen() > 0)
 		{
-			cRZAutoRefCount<cIGZPersistDBSerialRecord> serialRecord;
+			cRZAutoRefCount<cIGZPersistDBSegment> segment;
 
-			if (record->QueryInterface(
-				GZIID_cIGZPersistDBSerialRecord,
-				serialRecord.AsPPVoid()))
+			if (pCOM->GetClassObject(
+				GZCLSID_cGZDBSegmentPackedFile,
+				GZIID_cIGZPersistDBSegment,
+				segment.AsPPVoid()))
 			{
-				if (SaveToSerialRecord(*serialRecord))
+				if (segment->Init() && segment->SetPath(path))
 				{
-					pSegment->CloseRecord(serialRecord->AsIGZPersistDBRecord());
-				}
-				else
-				{
-					Logger::GetInstance().WriteLine(
-						LogLevel::Error,
-						"Failed to save the region resource data.");
-					pSegment->AbortRecord(serialRecord->AsIGZPersistDBRecord());
+					if (segment->Open(true, true))
+					{
+						cRZAutoRefCount<cIGZPersistDBRecord> record;
+
+						if (segment->OpenRecord(key, record.AsPPObj(), cIGZFile::AccessMode::ReadWrite))
+						{
+							cRZAutoRefCount<cIGZPersistDBSerialRecord> serialRecord;
+
+							if (record->QueryInterface(
+								GZIID_cIGZPersistDBSerialRecord,
+								serialRecord.AsPPVoid()))
+							{
+								if (SaveToSerialRecord(*serialRecord))
+								{
+									segment->CloseRecord(serialRecord->AsIGZPersistDBRecord());
+								}
+								else
+								{
+									Logger::GetInstance().WriteLine(
+										LogLevel::Error,
+										"Failed to save the region resource data.");
+									segment->AbortRecord(serialRecord->AsIGZPersistDBRecord());
+								}
+							}
+						}
+					}
 				}
 			}
 		}

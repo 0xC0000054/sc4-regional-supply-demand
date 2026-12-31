@@ -498,46 +498,12 @@ private:
 
 	void LoadRegionData()
 	{
-		if (regionalSupplyDataPath.Strlen() > 0)
-		{
-			cRZAutoRefCount<cIGZPersistDBSegment> segment;
-
-			if (mpCOM->GetClassObject(
-				GZCLSID_cGZDBSegmentPackedFile,
-				GZIID_cIGZPersistDBSegment,
-				segment.AsPPVoid()))
-			{
-				if (segment->Init() && segment->SetPath(regionalSupplyDataPath))
-				{
-					if (segment->Open(true, false))
-					{
-						regionalSupplyManager.Load(segment);
-					}
-				}
-			}
-		}
+		regionalSupplyManager.Load(regionalSupplyDataPath, mpCOM);
 	}
 
 	void SaveRegionData()
 	{
-		if (regionalSupplyDataPath.Strlen() > 0)
-		{
-			cRZAutoRefCount<cIGZPersistDBSegment> segment;
-
-			if (mpCOM->GetClassObject(
-				GZCLSID_cGZDBSegmentPackedFile,
-				GZIID_cIGZPersistDBSegment,
-				segment.AsPPVoid()))
-			{
-				if (segment->Init() && segment->SetPath(regionalSupplyDataPath))
-				{
-					if (segment->Open(true, true))
-					{
-						regionalSupplyManager.Save(segment);
-					}
-				}
-			}
-		}
+		regionalSupplyManager.Save(regionalSupplyDataPath, mpCOM);
 	}
 
 	bool PostAppInit()
