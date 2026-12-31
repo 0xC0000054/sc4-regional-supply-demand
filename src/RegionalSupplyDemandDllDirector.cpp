@@ -62,15 +62,13 @@
 static constexpr uint32_t kSC4MessageInsertOccupant = 0x99EF1142;
 static constexpr uint32_t kSC4MessageRemoveOccupant = 0x99EF1143;
 static constexpr uint32_t kSC4MessagePostCityInit = 0x26D31EC1;
-static constexpr uint32_t kSC4MessagePostCityShutdown = 0x26D31EC3;
+static constexpr uint32_t kSC4MessagePreCityShutdown = 0x26D31EC2;
 static constexpr uint32_t kSC4MessagePostRegionInit = 0xCBB5BB45;
 
-static constexpr std::array<uint32_t, 5> RequiredNotifications =
+static constexpr std::array<uint32_t, 3> RequiredNotifications =
 {
-	kSC4MessageInsertOccupant,
-	kSC4MessageRemoveOccupant,
 	kSC4MessagePostCityInit,
-	kSC4MessagePostCityShutdown,
+	kSC4MessagePreCityShutdown,
 	kSC4MessagePostRegionInit
 };
 
@@ -349,8 +347,8 @@ private:
 		case kSC4MessageRemoveOccupant:
 			OccupantRemoved(static_cast<cIGZMessage2Standard*>(pMsg));
 			break;
-		case kSC4MessagePostCityShutdown:
-			exitedCity = true;
+		case kSC4MessagePreCityShutdown:
+			PreCityShutdown();
 			break;
 		case kSC4MessagePostCityInit:
 			PostCityInit(static_cast<cIGZMessage2Standard*>(pMsg));
@@ -425,6 +423,10 @@ private:
 
 	void PostCityInit(cIGZMessage2Standard* pStandardMsg)
 	{
+		cIGZMessageServer2Ptr ms2;
+		ms2->AddNotification(this, kSC4MessageInsertOccupant);
+		ms2->AddNotification(this, kSC4MessageRemoveOccupant);
+
 		cISC4City* pCity = static_cast<cISC4City*>(pStandardMsg->GetVoid1());
 
 		if (pCity)
@@ -466,6 +468,18 @@ private:
 #endif // _DEBUG
 			}
 		}
+	}
+
+	void PreCityShutdown()
+	{
+		// Remove the occupant notifications because the game sends
+		// occupant removal messages as part of the city shutdown.
+
+		cIGZMessageServer2Ptr ms2;
+		ms2->RemoveNotification(this, kSC4MessageInsertOccupant);
+		ms2->RemoveNotification(this, kSC4MessageRemoveOccupant);
+
+		exitedCity = true;
 	}
 
 	void PostRegionInit()
